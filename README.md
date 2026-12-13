@@ -17,8 +17,8 @@ A backend application for a small library. It manages **authors**, **books** and
 Requirements: **JDK 17 or newer**. Maven does not need to be installed; the included Maven Wrapper downloads it.
 
 ```bash
-# Windows
-mvnw.cmd spring-boot:run
+# Windows (PowerShell or Command Prompt)
+.\mvnw.cmd spring-boot:run
 
 # macOS / Linux
 ./mvnw spring-boot:run
@@ -40,7 +40,7 @@ Delete those two folders to start over with fresh demo data.
 Run the tests:
 
 ```bash
-mvnw.cmd test      # Windows
+.\mvnw.cmd test    # Windows
 ./mvnw test        # macOS / Linux
 ```
 
