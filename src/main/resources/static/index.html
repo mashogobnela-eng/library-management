@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Library Management</title>
+    <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" href="/">Library</a>
+    <nav>
+        <a href="/books">Books</a>
+        <a href="/swagger-ui.html">REST API</a>
+        <a href="/h2-console">H2 console</a>
+    </nav>
+</header>
+<main class="container narrow">
+    <h1>Library Management</h1>
+    <p class="muted">Spring Boot backend with authors, books and categories.</p>
+
+    <div class="cards">
+        <a class="card link-card" href="/books">
+            <h2>Books (web pages)</h2>
+            <p>Paginated, sortable list and an add/edit form with cover image upload.</p>
+        </a>
+        <a class="card link-card" href="/swagger-ui.html">
+            <h2>REST API (Swagger UI)</h2>
+            <p>Try every endpoint: CRUD, search, pagination and multipart upload.</p>
+        </a>
+        <a class="card link-card" href="/api/books?page=0&amp;size=5&amp;sortBy=price&amp;direction=desc">
+            <h2>Sample JSON</h2>
+            <p>GET /api/books?page=0&amp;size=5&amp;sortBy=price&amp;direction=desc</p>
+        </a>
+        <a class="card link-card" href="/h2-console">
+            <h2>H2 console</h2>
+            <p>JDBC URL <code>jdbc:h2:file:./data/librarydb</code>, user <code>sa</code>, empty password.</p>
+        </a>
+    </div>
+</main>
+</body>
+</html>
