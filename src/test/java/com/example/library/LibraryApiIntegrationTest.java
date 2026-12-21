@@ -6,6 +6,8 @@ import com.example.library.service.FileStorageService;
 import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.test.context.support.WithAnonymousUser;
+import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockMultipartFile;
@@ -37,6 +39,7 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.view;
 
 @SpringBootTest
+@WithMockUser
 @AutoConfigureMockMvc
 @ActiveProfiles("test")
 @TestConstructor(autowireMode = TestConstructor.AutowireMode.ALL)
@@ -59,6 +62,16 @@ class LibraryApiIntegrationTest {
     // ------------------------------------------------------------------
     // CRUD + relationships
     // ------------------------------------------------------------------
+
+    @Test
+    @WithAnonymousUser
+    void anonymousCanReadButNotWrite() throws Exception {
+        mockMvc.perform(get("/api/books")).andExpect(status().isOk());
+        mockMvc.perform(get("/api/profile")).andExpect(status().isUnauthorized());
+        mockMvc.perform(delete("/api/books/{id}", 1))
+                .andExpect(status().isUnauthorized())
+                .andExpect(jsonPath("$.status").value(401));
+    }
 
     @Test
     void createsBookWithAuthorAndCategories() throws Exception {

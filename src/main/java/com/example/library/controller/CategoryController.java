@@ -1,5 +1,7 @@
 package com.example.library.controller;
 
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import com.example.library.dto.CategoryRequest;
 import com.example.library.dto.CategoryResponse;
 import com.example.library.dto.CategoryStatsResponse;
@@ -30,22 +32,26 @@ public class CategoryController {
         this.categoryService = categoryService;
     }
 
+    @Operation(summary = "Get categories")
     @GetMapping
     public List<CategoryResponse> getCategories() {
         return categoryService.findAll();
     }
 
+    @Operation(summary = "Get category")
     @GetMapping("/{id}")
     public CategoryResponse getCategory(@PathVariable Long id) {
         return categoryService.findById(id);
     }
 
     /** Book count and average price per category. */
+    @Operation(summary = "Get statistics")
     @GetMapping("/statistics")
     public List<CategoryStatsResponse> getStatistics() {
         return categoryService.getStatistics();
     }
 
+    @Operation(summary = "Create category", security = @SecurityRequirement(name = "basicAuth"))
     @PostMapping
     public ResponseEntity<CategoryResponse> createCategory(@Valid @RequestBody CategoryRequest request) {
         CategoryResponse created = categoryService.create(request);
@@ -54,11 +60,13 @@ public class CategoryController {
         return ResponseEntity.created(location).body(created);
     }
 
+    @Operation(summary = "Update category", security = @SecurityRequirement(name = "basicAuth"))
     @PutMapping("/{id}")
     public CategoryResponse updateCategory(@PathVariable Long id, @Valid @RequestBody CategoryRequest request) {
         return categoryService.update(id, request);
     }
 
+    @Operation(summary = "Delete category", security = @SecurityRequirement(name = "basicAuth"))
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> deleteCategory(@PathVariable Long id) {
         categoryService.delete(id);

@@ -214,3 +214,10 @@ src/main/resources
 src/test/java/com/example/library
 └── LibraryApiIntegrationTest.java   CRUD, validation, pagination, custom queries, file upload, web form
 ```
+
+## Security
+HTTP Basic, stateless (so there is no logout endpoint). Users are stored in the database with BCrypt hashes.
+GET requests on books, authors and categories, registration and Swagger UI are public; `/api/profile` and all writes need a login.
+
+1. In Swagger UI call `POST /api/auth/register`, e.g. `{"username":"student","password":"password123"}`.
+2. Click **Authorize** and enter the same credentials.
