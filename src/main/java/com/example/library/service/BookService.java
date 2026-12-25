@@ -13,6 +13,8 @@ import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.AuthorRepository;
 import com.example.library.repository.BookRepository;
 import com.example.library.repository.CategoryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.core.io.Resource;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -31,6 +33,8 @@ import java.util.stream.Collectors;
 
 @Service
 public class BookService {
+
+    private static final Logger log = LoggerFactory.getLogger(BookService.class);
 
     /** Fields a client may sort the book list by. */
     private static final Set<String> SORTABLE_FIELDS =
@@ -63,6 +67,7 @@ public class BookService {
         String titleFilter = title == null ? "" : title.trim();
         Page<BookResponse> books = bookRepository.search(titleFilter, authorId, categoryId, pageable)
                 .map(BookResponse::from);
+        log.debug("Books listed: page={}, size={}, total={}", page, size, books.getTotalElements());
         return PageResponse.from(books);
     }
 
@@ -71,7 +76,7 @@ public class BookService {
     public PageResponse<BookResponse> findBooksByAuthor(Long authorId, Integer fromYear,
                                                         int page, int size, String sortBy, String direction) {
         if (!authorRepository.existsById(authorId)) {
-            throw new ResourceNotFoundException("Author", authorId);
+            throw new ResourceNotFoundException("error.author.notFound", authorId);
         }
         Pageable pageable = buildPageable(page, size, sortBy, direction);
         Page<Book> books = fromYear == null
@@ -82,6 +87,7 @@ public class BookService {
 
     @Transactional(readOnly = true)
     public BookResponse findById(Long id) {
+        log.debug("Book read: id={}", id);
         return BookResponse.from(getBookOrThrow(id));
     }
 
@@ -93,7 +99,7 @@ public class BookService {
     @Transactional(readOnly = true)
     public List<BookResponse> findPublishedBetween(int fromYear, int toYear) {
         if (fromYear > toYear) {
-            throw new BadRequestException("'from' year must be less than or equal to 'to' year");
+            throw new BadRequestException("error.book.yearRange");
         }
         return bookRepository.findByPublicationYearBetween(fromYear, toYear, Sort.by("publicationYear", "title"))
                 .stream()
@@ -104,7 +110,7 @@ public class BookService {
     @Transactional(readOnly = true)
     public List<BookResponse> findByPriceRange(BigDecimal minPrice, BigDecimal maxPrice) {
         if (minPrice.compareTo(maxPrice) > 0) {
-            throw new BadRequestException("'min' price must be less than or equal to 'max' price");
+            throw new BadRequestException("error.book.priceRange");
         }
         return bookRepository.findByPriceRange(minPrice, maxPrice, Sort.by("price", "title"))
                 .stream()
@@ -123,7 +129,7 @@ public class BookService {
     public Resource loadCover(Long id) {
         Book book = getBookOrThrow(id);
         if (book.getCoverImage() == null) {
-            throw new ResourceNotFoundException("Book with id " + id + " has no cover image");
+            throw new ResourceNotFoundException("error.book.noCover", id);
         }
         return fileStorageService.load(book.getCoverImage());
     }
@@ -140,12 +146,15 @@ public class BookService {
     public BookResponse create(BookRequest request, MultipartFile cover) {
         String isbn = request.getIsbn().trim();
         if (bookRepository.existsByIsbn(isbn)) {
-            throw new ConflictException("A book with ISBN " + isbn + " already exists");
+            throw new ConflictException("error.book.isbn.exists", isbn);
         }
         Book book = new Book();
         applyRequest(book, request);
         attachCover(book, cover);
-        return BookResponse.from(bookRepository.save(book));
+        Book saved = bookRepository.save(book);
+        log.info("Book created: id={}, authorId={}, categoryIds={}, cover={}", saved.getId(),
+                request.getAuthorId(), request.getCategoryIds(), saved.getCoverImage() != null);
+        return BookResponse.from(saved);
     }
 
     @Transactional
@@ -153,32 +162,38 @@ public class BookService {
         Book book = getBookOrThrow(id);
         String isbn = request.getIsbn().trim();
         if (bookRepository.existsByIsbnAndIdNot(isbn, id)) {
-            throw new ConflictException("Another book with ISBN " + isbn + " already exists");
+            throw new ConflictException("error.book.isbn.exists", isbn);
         }
         applyRequest(book, request);
         attachCover(book, cover);
-        return BookResponse.from(bookRepository.saveAndFlush(book));
+        Book saved = bookRepository.saveAndFlush(book);
+        log.info("Book updated: id={}, authorId={}, categoryIds={}", id, request.getAuthorId(),
+                request.getCategoryIds());
+        return BookResponse.from(saved);
     }
 
     /** Uploads (or replaces) the cover image of an existing book. */
     @Transactional
     public BookResponse uploadCover(Long id, MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new InvalidFileException("Please choose a non-empty image file");
+            throw new InvalidFileException("error.file.empty");
         }
         Book book = getBookOrThrow(id);
         attachCover(book, file);
-        return BookResponse.from(bookRepository.saveAndFlush(book));
+        Book saved = bookRepository.saveAndFlush(book);
+        log.info("Book cover uploaded: id={}, file={}", id, saved.getCoverImage());
+        return BookResponse.from(saved);
     }
 
     @Transactional
     public void removeCover(Long id) {
         Book book = getBookOrThrow(id);
         if (book.getCoverImage() == null) {
-            throw new ResourceNotFoundException("Book with id " + id + " has no cover image");
+            throw new ResourceNotFoundException("error.book.noCover", id);
         }
         fileStorageService.deleteAfterCommit(book.getCoverImage());
         book.setCoverImage(null);
+        log.info("Book cover removed: id={}", id);
     }
 
     @Transactional
@@ -187,6 +202,7 @@ public class BookService {
         String coverImage = book.getCoverImage();
         bookRepository.delete(book);
         fileStorageService.deleteAfterCommit(coverImage);
+        log.info("Book deleted: id={}", id);
     }
 
     // ------------------------------------------------------------------
@@ -195,12 +211,12 @@ public class BookService {
 
     private Book getBookOrThrow(Long id) {
         return bookRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Book", id));
+                .orElseThrow(() -> new ResourceNotFoundException("error.book.notFound", id));
     }
 
     private void applyRequest(Book book, BookRequest request) {
         Author author = authorRepository.findById(request.getAuthorId())
-                .orElseThrow(() -> new ResourceNotFoundException("Author", request.getAuthorId()));
+                .orElseThrow(() -> new ResourceNotFoundException("error.author.notFound", request.getAuthorId()));
         Set<Category> categories = resolveCategories(request.getCategoryIds());
 
         book.setTitle(request.getTitle().trim());
@@ -224,7 +240,7 @@ public class BookService {
             Set<Long> foundIds = found.stream().map(Category::getId).collect(Collectors.toSet());
             Set<Long> missing = new TreeSet<>(categoryIds);
             missing.removeAll(foundIds);
-            throw new ResourceNotFoundException("Categories not found with ids " + missing);
+            throw new ResourceNotFoundException("error.categories.notFound", missing);
         }
         return new HashSet<>(found);
     }
@@ -243,10 +259,10 @@ public class BookService {
 
     private Pageable buildPageable(int page, int size, String sortBy, String direction) {
         if (!SORTABLE_FIELDS.contains(sortBy)) {
-            throw new BadRequestException("Cannot sort books by '" + sortBy + "'. Allowed: " + new TreeSet<>(SORTABLE_FIELDS));
+            throw new BadRequestException("error.sort.field", sortBy, new TreeSet<>(SORTABLE_FIELDS));
         }
         Sort.Direction sortDirection = Sort.Direction.fromOptionalString(direction)
-                .orElseThrow(() -> new BadRequestException("Sort direction must be 'asc' or 'desc'"));
+                .orElseThrow(() -> new BadRequestException("error.sort.direction"));
         // Secondary sort on id keeps the order stable between pages.
         Sort sort = Sort.by(sortDirection, sortBy).and(Sort.by(Sort.Direction.ASC, "id"));
         return PageRequest.of(page, size, sort);

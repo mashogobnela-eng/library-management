@@ -8,6 +8,8 @@ import com.example.library.entity.Category;
 import com.example.library.exception.ConflictException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.CategoryRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -16,6 +18,8 @@ import java.util.List;
 
 @Service
 public class CategoryService {
+
+    private static final Logger log = LoggerFactory.getLogger(CategoryService.class);
 
     private final CategoryRepository categoryRepository;
 
@@ -36,6 +40,7 @@ public class CategoryService {
 
     @Transactional(readOnly = true)
     public CategoryResponse findById(Long id) {
+        log.debug("Category read: id={}", id);
         return CategoryResponse.from(getCategoryOrThrow(id));
     }
 
@@ -52,10 +57,11 @@ public class CategoryService {
     public CategoryResponse create(CategoryRequest request) {
         String name = request.getName().trim();
         if (categoryRepository.existsByNameIgnoreCase(name)) {
-            throw new ConflictException("Category '" + name + "' already exists");
+            throw new ConflictException("error.category.name.exists", name);
         }
-        Category category = new Category(name, request.getDescription());
-        return CategoryResponse.from(categoryRepository.save(category));
+        Category saved = categoryRepository.save(new Category(name, request.getDescription()));
+        log.info("Category created: id={}", saved.getId());
+        return CategoryResponse.from(saved);
     }
 
     @Transactional
@@ -63,11 +69,13 @@ public class CategoryService {
         Category category = getCategoryOrThrow(id);
         String name = request.getName().trim();
         if (categoryRepository.existsByNameIgnoreCaseAndIdNot(name, id)) {
-            throw new ConflictException("Category '" + name + "' already exists");
+            throw new ConflictException("error.category.name.exists", name);
         }
         category.setName(name);
         category.setDescription(request.getDescription());
-        return CategoryResponse.from(categoryRepository.save(category));
+        Category saved = categoryRepository.save(category);
+        log.info("Category updated: id={}", id);
+        return CategoryResponse.from(saved);
     }
 
     /** Removes the category from all its books (join table rows), then deletes it. Books are kept. */
@@ -79,10 +87,11 @@ public class CategoryService {
         }
         category.getBooks().clear();
         categoryRepository.delete(category);
+        log.info("Category deleted: id={}", id);
     }
 
     private Category getCategoryOrThrow(Long id) {
         return categoryRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Category", id));
+                .orElseThrow(() -> new ResourceNotFoundException("error.category.notFound", id));
     }
 }

@@ -3,7 +3,10 @@ package com.example.library.exception;
 import jakarta.servlet.http.HttpServletRequest;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
+import org.springframework.context.MessageSourceResolvable;
 import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
 import org.springframework.http.ResponseEntity;
@@ -19,98 +22,122 @@ import org.springframework.web.method.annotation.HandlerMethodValidationExceptio
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.multipart.MaxUploadSizeExceededException;
 import org.springframework.web.multipart.support.MissingServletRequestPartException;
+import org.springframework.web.servlet.LocaleResolver;
 
 import java.time.Instant;
 import java.util.LinkedHashMap;
+import java.util.Locale;
 import java.util.Map;
 
-/** Turns exceptions thrown by controllers and services into consistent JSON error responses. */
+/**
+ * Turns exceptions thrown by controllers and services into consistent JSON error responses
+ * in the client's language, and logs each of them once.
+ *
+ * <p>Log entries hold the message key and field names, never the rejected values: those can be
+ * passwords or personal data.
+ */
 @RestControllerAdvice
 public class GlobalExceptionHandler {
 
     private static final Logger log = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
+    private final MessageSource messageSource;
+    private final LocaleResolver localeResolver;
+
+    public GlobalExceptionHandler(MessageSource messageSource, LocaleResolver localeResolver) {
+        this.messageSource = messageSource;
+        this.localeResolver = localeResolver;
+    }
+
     @ExceptionHandler(AuthenticationException.class)
     public ResponseEntity<ApiError> handleAuthentication(AuthenticationException ex, HttpServletRequest request) {
-        return build(HttpStatus.UNAUTHORIZED, "Authentication required or invalid credentials", request, null);
+        return build(HttpStatus.UNAUTHORIZED, "error.unauthorized", request);
     }
 
     @ExceptionHandler(ResourceNotFoundException.class)
     public ResponseEntity<ApiError> handleNotFound(ResourceNotFoundException ex, HttpServletRequest request) {
-        return build(HttpStatus.NOT_FOUND, ex.getMessage(), request, null);
+        return build(HttpStatus.NOT_FOUND, ex, request);
     }
 
     @ExceptionHandler(ConflictException.class)
     public ResponseEntity<ApiError> handleConflict(ConflictException ex, HttpServletRequest request) {
-        return build(HttpStatus.CONFLICT, ex.getMessage(), request, null);
+        return build(HttpStatus.CONFLICT, ex, request);
     }
 
     /** Also covers {@link InvalidFileException}. */
     @ExceptionHandler(BadRequestException.class)
     public ResponseEntity<ApiError> handleBadRequest(BadRequestException ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+        return build(HttpStatus.BAD_REQUEST, ex, request);
     }
 
     /** @Valid failed on a @RequestBody or @ModelAttribute object. */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiError> handleValidation(MethodArgumentNotValidException ex, HttpServletRequest request) {
+        Locale locale = localeResolver.resolveLocale(request);
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         for (FieldError error : ex.getBindingResult().getFieldErrors()) {
-            fieldErrors.merge(error.getField(), String.valueOf(error.getDefaultMessage()), (a, b) -> a + "; " + b);
+            fieldErrors.merge(error.getField(), text(error, locale), (a, b) -> a + "; " + b);
         }
         ex.getBindingResult().getGlobalErrors()
-                .forEach(error -> fieldErrors.put(error.getObjectName(), String.valueOf(error.getDefaultMessage())));
-        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
+                .forEach(error -> fieldErrors.put(error.getObjectName(), text(error, locale)));
+        return validationFailed(fieldErrors, request);
     }
 
     /** Constraint annotations on @RequestParam / @PathVariable failed (e.g. size=0). */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiError> handleMethodValidation(HandlerMethodValidationException ex,
                                                            HttpServletRequest request) {
+        Locale locale = localeResolver.resolveLocale(request);
         Map<String, String> fieldErrors = new LinkedHashMap<>();
         ex.getParameterValidationResults().forEach(result -> {
             String name = result.getMethodParameter().getParameterName();
             result.getResolvableErrors().forEach(error ->
-                    fieldErrors.merge(String.valueOf(name), String.valueOf(error.getDefaultMessage()),
-                            (a, b) -> a + "; " + b));
+                    fieldErrors.merge(String.valueOf(name), text(error, locale), (a, b) -> a + "; " + b));
         });
-        return build(HttpStatus.BAD_REQUEST, "Validation failed", request, fieldErrors);
+        return validationFailed(fieldErrors, request);
     }
 
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex,
                                                        HttpServletRequest request) {
-        String message = "Parameter '" + ex.getName() + "' has an invalid value: " + ex.getValue();
-        return build(HttpStatus.BAD_REQUEST, message, request, null);
+        return build(HttpStatus.BAD_REQUEST, "error.parameter.invalid", request, ex.getName(),
+                String.valueOf(ex.getValue()));
     }
 
-    @ExceptionHandler({MissingServletRequestParameterException.class, MissingServletRequestPartException.class})
-    public ResponseEntity<ApiError> handleMissingParameter(Exception ex, HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, ex.getMessage(), request, null);
+    @ExceptionHandler(MissingServletRequestParameterException.class)
+    public ResponseEntity<ApiError> handleMissingParameter(MissingServletRequestParameterException ex,
+                                                           HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "error.parameter.missing", request, ex.getParameterName());
+    }
+
+    @ExceptionHandler(MissingServletRequestPartException.class)
+    public ResponseEntity<ApiError> handleMissingPart(MissingServletRequestPartException ex,
+                                                      HttpServletRequest request) {
+        return build(HttpStatus.BAD_REQUEST, "error.parameter.missing", request, ex.getRequestPartName());
     }
 
     @ExceptionHandler(HttpMessageNotReadableException.class)
     public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex,
                                                          HttpServletRequest request) {
-        return build(HttpStatus.BAD_REQUEST, "Malformed or unreadable JSON request body", request, null);
+        return build(HttpStatus.BAD_REQUEST, "error.body.unreadable", request);
     }
 
     @ExceptionHandler(MaxUploadSizeExceededException.class)
     public ResponseEntity<ApiError> handleMaxUploadSize(MaxUploadSizeExceededException ex,
                                                         HttpServletRequest request) {
-        return build(HttpStatus.CONTENT_TOO_LARGE, "File is too large. The maximum allowed size is 5MB", request, null);
+        return build(HttpStatus.CONTENT_TOO_LARGE, "error.file.tooLarge", request);
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
     public ResponseEntity<ApiError> handleDataIntegrity(DataIntegrityViolationException ex,
                                                         HttpServletRequest request) {
-        return build(HttpStatus.CONFLICT, "The request violates a database constraint", request, null);
+        return build(HttpStatus.CONFLICT, "error.database.constraint", request);
     }
 
     @ExceptionHandler(FileStorageException.class)
     public ResponseEntity<ApiError> handleFileStorage(FileStorageException ex, HttpServletRequest request) {
-        log.error("File storage error", ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, ex.getMessage(), request, null);
+        log.error("File storage error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, ex, request);
     }
 
     /** Fallback. Standard Spring MVC exceptions (404 no handler, 405, 415...) keep their own status. */
@@ -118,19 +145,57 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleOther(Exception ex, HttpServletRequest request) {
         if (ex instanceof ErrorResponse errorResponse) {
             HttpStatusCode status = errorResponse.getStatusCode();
-            String detail = errorResponse.getBody().getDetail();
-            return build(status, detail != null ? detail : ex.getMessage(), request, null);
+            Locale locale = localeResolver.resolveLocale(request);
+            String key = "error.http." + status.value();
+            String message = messageSource.getMessage(key, null,
+                    messageSource.getMessage("error.http.other", null, locale), locale);
+            return respond(status, key, message, request, null);
         }
-        log.error("Unexpected error on {}", request.getRequestURI(), ex);
-        return build(HttpStatus.INTERNAL_SERVER_ERROR, "An unexpected error occurred", request, null);
+        log.error("Unexpected error on {} {}", request.getMethod(), request.getRequestURI(), ex);
+        return build(HttpStatus.INTERNAL_SERVER_ERROR, "error.unexpected", request);
     }
 
-    private ResponseEntity<ApiError> build(HttpStatusCode status, String message, HttpServletRequest request,
-                                           Map<String, String> fieldErrors) {
+    // ------------------------------------------------------------------
+    // Helpers
+    // ------------------------------------------------------------------
+
+    private String text(MessageSourceResolvable error, Locale locale) {
+        return messageSource.getMessage(error, locale);
+    }
+
+    private ResponseEntity<ApiError> validationFailed(Map<String, String> fieldErrors, HttpServletRequest request) {
+        String message = messageSource.getMessage("error.validation", null, localeResolver.resolveLocale(request));
+        return respond(HttpStatus.BAD_REQUEST, "error.validation, fields=" + fieldErrors.keySet(), message, request,
+                fieldErrors);
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatusCode status, LocalizedException ex, HttpServletRequest request) {
+        return respond(status, ex.getMessageKey(), text(ex, localeResolver.resolveLocale(request)), request, null);
+    }
+
+    private ResponseEntity<ApiError> build(HttpStatusCode status, String key, HttpServletRequest request,
+                                           Object... arguments) {
+        String message = messageSource.getMessage(key, arguments, localeResolver.resolveLocale(request));
+        return respond(status, key, message, request, null);
+    }
+
+    /**
+     * The locale always comes from the LocaleResolver, not from LocaleContextHolder: a 401 is created in the
+     * security filter chain, before Spring MVC has put the client's locale in the holder.
+     */
+    private ResponseEntity<ApiError> respond(HttpStatusCode status, String logReason, String message,
+                                             HttpServletRequest request, Map<String, String> fieldErrors) {
+        if (status.is4xxClientError()) {
+            log.warn("{} {} -> {}: {}", request.getMethod(), request.getRequestURI(), status.value(), logReason);
+        }
+        Locale locale = localeResolver.resolveLocale(request);
         HttpStatus resolved = HttpStatus.resolve(status.value());
-        String reason = resolved != null ? resolved.getReasonPhrase() : String.valueOf(status.value());
+        String reason = messageSource.getMessage("status." + status.value(), null,
+                resolved != null ? resolved.getReasonPhrase() : String.valueOf(status.value()), locale);
         ApiError body = new ApiError(Instant.now(), status.value(), reason, message, request.getRequestURI(),
                 fieldErrors);
-        return ResponseEntity.status(status).body(body);
+        return ResponseEntity.status(status)
+                .header(HttpHeaders.CONTENT_LANGUAGE, locale.toLanguageTag())
+                .body(body);
     }
 }

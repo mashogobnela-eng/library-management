@@ -1,25 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ka" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>Books · Library</title>
+    <title th:text="|#{ui.nav.books} · #{ui.app}|">Books · Library</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" th:href="@{/}">Library</a>
+    <a class="brand" th:href="@{/}" th:text="#{ui.app}">Library</a>
     <nav>
-        <a th:href="@{/books}" class="active">Books</a>
+        <a th:href="@{/books}" class="active" th:text="#{ui.nav.books}">Books</a>
         <a th:href="@{/swagger-ui.html}">REST API</a>
-        <a th:href="@{/h2-console}">H2 console</a>
+        <a th:href="@{/h2-console}" th:text="#{ui.nav.h2}">H2 console</a>
+        <a href="?lang=ka" lang="ka" th:classappend="${#locale.language == 'ka'} ? 'active'">ქართული</a>
+        <a href="?lang=en" lang="en" th:classappend="${#locale.language == 'en'} ? 'active'">English</a>
     </nav>
 </header>
 
 <main class="container">
     <div class="page-head">
-        <h1>Books</h1>
-        <a class="btn primary" th:href="@{/books/new}">Add book</a>
+        <h1 th:text="#{ui.nav.books}">Books</h1>
+        <a class="btn primary" th:href="@{/books/new}" th:text="#{ui.books.add}">Add book</a>
     </div>
 
     <div class="alert success" th:if="${successMessage}" th:text="${successMessage}"></div>
@@ -27,54 +29,54 @@
 
     <!-- Filters use @RequestParam: title, categoryId, size -->
     <form class="filters" th:action="@{/books}" method="get">
-        <input type="search" name="title" th:value="${title}" placeholder="Search by title" aria-label="Title">
-        <select name="categoryId" aria-label="Category">
-            <option value="">All categories</option>
+        <input type="search" name="title" th:value="${title}" th:placeholder="#{ui.books.search}" th:aria-label="#{ui.books.title}">
+        <select name="categoryId" th:aria-label="#{ui.books.category}">
+            <option value="" th:text="#{ui.books.allCategories}">All categories</option>
             <option th:each="c : ${categories}" th:value="${c.id}" th:text="${c.name}"
                     th:selected="${c.id == categoryId}"></option>
         </select>
-        <select name="size" aria-label="Page size">
-            <option th:each="s : ${ {5, 10, 20} }" th:value="${s}" th:text="|${s} per page|"
+        <select name="size" th:aria-label="#{ui.books.pageSize}">
+            <option th:each="s : ${ {5, 10, 20} }" th:value="${s}" th:text="#{ui.books.perPage(${s})}"
                     th:selected="${s == size}"></option>
         </select>
         <input type="hidden" name="sortBy" th:value="${sortBy}">
         <input type="hidden" name="direction" th:value="${direction}">
-        <button class="btn" type="submit">Apply</button>
-        <a class="btn ghost" th:href="@{/books}">Reset</a>
+        <button class="btn" type="submit" th:text="#{ui.books.apply}">Apply</button>
+        <a class="btn ghost" th:href="@{/books}" th:text="#{ui.books.reset}">Reset</a>
     </form>
 
     <table class="table">
         <thead>
         <tr>
-            <th class="cover-col">Cover</th>
+            <th class="cover-col" th:text="#{ui.books.cover}">Cover</th>
             <th>
                 <a th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy='title',
                               direction=${sortBy == 'title' ? reverseDirection : 'asc'})}">
-                    Title <span class="sort" th:if="${sortBy == 'title'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+                    <th:block th:text="#{ui.books.title}">Title</th:block> <span class="sort" th:if="${sortBy == 'title'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
-            <th>Author</th>
+            <th th:text="#{ui.books.author}">Author</th>
             <th>
                 <a th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy='publicationYear',
                               direction=${sortBy == 'publicationYear' ? reverseDirection : 'asc'})}">
-                    Year <span class="sort" th:if="${sortBy == 'publicationYear'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+                    <th:block th:text="#{ui.books.year}">Year</th:block> <span class="sort" th:if="${sortBy == 'publicationYear'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
             <th class="num">
                 <a th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy='price',
                               direction=${sortBy == 'price' ? reverseDirection : 'asc'})}">
-                    Price <span class="sort" th:if="${sortBy == 'price'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
+                    <th:block th:text="#{ui.books.price}">Price</th:block> <span class="sort" th:if="${sortBy == 'price'}" th:text="${direction == 'asc' ? '▲' : '▼'}"></span>
                 </a>
             </th>
-            <th>Categories</th>
+            <th th:text="#{ui.books.categories}">Categories</th>
             <th class="actions-col"></th>
         </tr>
         </thead>
         <tbody>
         <tr th:each="b : ${books.content}">
             <td>
-                <img th:if="${b.coverImageUrl}" th:src="@{${b.coverImageUrl}}" class="thumb" alt="Cover">
-                <span th:unless="${b.coverImageUrl}" class="thumb placeholder">No cover</span>
+                <img th:if="${b.coverImageUrl}" th:src="@{${b.coverImageUrl}}" class="thumb" alt="Cover" th:alt="#{ui.books.cover}">
+                <span th:unless="${b.coverImageUrl}" class="thumb placeholder" th:text="#{ui.books.noCover}">No cover</span>
             </td>
             <td>
                 <strong th:text="${b.title}">Title</strong>
@@ -87,15 +89,16 @@
                 <span class="tag" th:each="c : ${b.categories}" th:text="${c.name}"></span>
             </td>
             <td class="actions">
-                <a class="btn small" th:href="@{/books/{id}/edit(id=${b.id})}">Edit</a>
+                <a class="btn small" th:href="@{/books/{id}/edit(id=${b.id})}" th:text="#{ui.books.editButton}">Edit</a>
                 <form th:action="@{/books/{id}/delete(id=${b.id})}" method="post"
-                      onsubmit="return confirm('Delete this book?');">
-                    <button type="submit" class="btn small danger">Delete</button>
+                      th:data-confirm="#{ui.books.confirmDelete}"
+                      onsubmit="return confirm(this.dataset.confirm);">
+                    <button type="submit" class="btn small danger" th:text="#{ui.books.deleteButton}">Delete</button>
                 </form>
             </td>
         </tr>
         <tr th:if="${books.content.isEmpty()}">
-            <td colspan="7" class="empty">No books match these filters.</td>
+            <td colspan="7" class="empty" th:text="#{ui.books.empty}">No books match these filters.</td>
         </tr>
         </tbody>
     </table>
@@ -103,15 +106,17 @@
     <!-- Server-side pagination (Pageable) -->
     <div class="pager">
         <span class="muted"
-              th:text="|${books.totalElements} book(s) · page ${books.totalPages == 0 ? 0 : books.page + 1} of ${books.totalPages}|"></span>
+              th:text="#{ui.books.total(${books.totalElements}, ${books.totalPages == 0 ? 0 : books.page + 1}, ${books.totalPages})}"></span>
         <nav class="pagination" th:if="${books.totalPages > 1}">
             <a th:unless="${books.first}"
-               th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy=${sortBy}, direction=${direction}, page=${books.page - 1})}">‹ Prev</a>
+               th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy=${sortBy}, direction=${direction}, page=${books.page - 1})}"
+               th:text="|‹ #{ui.books.previous}|">‹ Prev</a>
             <a th:each="i : ${#numbers.sequence(0, books.totalPages - 1)}"
                th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy=${sortBy}, direction=${direction}, page=${i})}"
                th:text="${i + 1}" th:classappend="${i == books.page} ? 'current'"></a>
             <a th:unless="${books.last}"
-               th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy=${sortBy}, direction=${direction}, page=${books.page + 1})}">Next ›</a>
+               th:href="@{/books(title=${title}, categoryId=${categoryId}, size=${size}, sortBy=${sortBy}, direction=${direction}, page=${books.page + 1})}"
+               th:text="|#{ui.books.next} ›|">Next ›</a>
         </nav>
     </div>
 </main>

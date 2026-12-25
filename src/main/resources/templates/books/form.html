@@ -1,25 +1,27 @@
 <!DOCTYPE html>
-<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<html lang="ka" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title th:text="${editMode} ? 'Edit book · Library' : 'Add book · Library'">Book · Library</title>
+    <title th:text="|${editMode ? #messages.msg('ui.books.edit') : #messages.msg('ui.books.add')} · #{ui.app}|">Book · Library</title>
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
 <header class="topbar">
-    <a class="brand" th:href="@{/}">Library</a>
+    <a class="brand" th:href="@{/}" th:text="#{ui.app}">Library</a>
     <nav>
-        <a th:href="@{/books}" class="active">Books</a>
+        <a th:href="@{/books}" class="active" th:text="#{ui.nav.books}">Books</a>
         <a th:href="@{/swagger-ui.html}">REST API</a>
-        <a th:href="@{/h2-console}">H2 console</a>
+        <a th:href="@{/h2-console}" th:text="#{ui.nav.h2}">H2 console</a>
+        <a href="?lang=ka" lang="ka" th:classappend="${#locale.language == 'ka'} ? 'active'">ქართული</a>
+        <a href="?lang=en" lang="en" th:classappend="${#locale.language == 'en'} ? 'active'">English</a>
     </nav>
 </header>
 
 <main class="container narrow">
     <div class="page-head">
-        <h1 th:text="${editMode} ? 'Edit book' : 'Add book'">Add book</h1>
-        <a class="btn ghost" th:href="@{/books}">Back to list</a>
+        <h1 th:text="${editMode} ? #{ui.books.edit} : #{ui.books.add}">Add book</h1>
+        <a class="btn ghost" th:href="@{/books}" th:text="#{ui.books.back}">Back to list</a>
     </div>
 
     <div class="alert error" th:if="${errorMessage}" th:text="${errorMessage}"></div>
@@ -29,10 +31,10 @@
           th:action="${editMode} ? @{/books/{id}(id=${bookId})} : @{/books}"
           th:object="${book}" method="post" enctype="multipart/form-data" novalidate>
 
-        <div class="alert error" th:if="${#fields.hasErrors('*')}">Please fix the highlighted fields.</div>
+        <div class="alert error" th:if="${#fields.hasErrors('*')}" th:text="#{ui.form.fixErrors}">Please fix the highlighted fields.</div>
 
         <label th:classappend="${#fields.hasErrors('title')} ? 'invalid'">
-            <span>Title *</span>
+            <span th:text="|#{ui.books.title} *|">Title *</span>
             <input type="text" th:field="*{title}" maxlength="200">
             <small class="field-error" th:if="${#fields.hasErrors('title')}" th:errors="*{title}"></small>
         </label>
@@ -44,7 +46,7 @@
                 <small class="field-error" th:if="${#fields.hasErrors('isbn')}" th:errors="*{isbn}"></small>
             </label>
             <label th:classappend="${#fields.hasErrors('publicationYear')} ? 'invalid'">
-                <span>Publication year *</span>
+                <span th:text="|#{ui.form.publicationYear} *|">Publication year *</span>
                 <input type="number" th:field="*{publicationYear}" min="1450" max="2100">
                 <small class="field-error" th:if="${#fields.hasErrors('publicationYear')}" th:errors="*{publicationYear}"></small>
             </label>
@@ -52,28 +54,28 @@
 
         <div class="row">
             <label th:classappend="${#fields.hasErrors('price')} ? 'invalid'">
-                <span>Price *</span>
+                <span th:text="|#{ui.books.price} *|">Price *</span>
                 <input type="number" th:field="*{price}" step="0.01" min="0">
                 <small class="field-error" th:if="${#fields.hasErrors('price')}" th:errors="*{price}"></small>
             </label>
             <label th:classappend="${#fields.hasErrors('pageCount')} ? 'invalid'">
-                <span>Pages</span>
+                <span th:text="#{ui.form.pages}">Pages</span>
                 <input type="number" th:field="*{pageCount}" min="1">
                 <small class="field-error" th:if="${#fields.hasErrors('pageCount')}" th:errors="*{pageCount}"></small>
             </label>
         </div>
 
         <label th:classappend="${#fields.hasErrors('authorId')} ? 'invalid'">
-            <span>Author *</span>
+            <span th:text="|#{ui.books.author} *|">Author *</span>
             <select th:field="*{authorId}">
-                <option value="">Choose an author</option>
+                <option value="" th:text="#{ui.form.chooseAuthor}">Choose an author</option>
                 <option th:each="a : ${authors}" th:value="${a.id}" th:text="${a.fullName}"></option>
             </select>
             <small class="field-error" th:if="${#fields.hasErrors('authorId')}" th:errors="*{authorId}"></small>
         </label>
 
         <fieldset th:classappend="${#fields.hasErrors('categoryIds')} ? 'invalid'">
-            <legend>Categories *</legend>
+            <legend th:text="|#{ui.books.categories} *|">Categories *</legend>
             <div class="checks">
                 <label class="check" th:each="c : ${categories}">
                     <input type="checkbox" th:field="*{categoryIds}" th:value="${c.id}">
@@ -84,24 +86,24 @@
         </fieldset>
 
         <label th:classappend="${#fields.hasErrors('description')} ? 'invalid'">
-            <span>Description</span>
+            <span th:text="#{ui.form.description}">Description</span>
             <textarea th:field="*{description}" rows="4" maxlength="2000"></textarea>
             <small class="field-error" th:if="${#fields.hasErrors('description')}" th:errors="*{description}"></small>
         </label>
 
         <div class="upload">
-            <img th:if="${currentCoverUrl}" th:src="@{${currentCoverUrl}}" class="cover-preview" alt="Current cover">
+            <img th:if="${currentCoverUrl}" th:src="@{${currentCoverUrl}}" class="cover-preview" alt="Current cover" th:alt="#{ui.form.currentCover}">
             <label>
-                <span th:text="${currentCoverUrl} ? 'Replace cover image' : 'Cover image'">Cover image</span>
+                <span th:text="${currentCoverUrl} ? #{ui.form.replaceCover} : #{ui.form.cover}">Cover image</span>
                 <!-- Bound to MultipartFile coverFile via @RequestParam in BookWebController -->
                 <input type="file" name="coverFile" accept="image/jpeg,image/png,image/gif,image/webp">
-                <small class="muted">JPEG, PNG, GIF or WEBP, up to 5MB.</small>
+                <small class="muted" th:text="#{ui.form.coverHint}">JPEG, PNG, GIF or WEBP, up to 5MB.</small>
             </label>
         </div>
 
         <div class="form-actions">
-            <button type="submit" class="btn primary" th:text="${editMode} ? 'Save changes' : 'Add book'">Save</button>
-            <a class="btn ghost" th:href="@{/books}">Cancel</a>
+            <button type="submit" class="btn primary" th:text="${editMode} ? #{ui.form.save} : #{ui.books.add}">Save</button>
+            <a class="btn ghost" th:href="@{/books}" th:text="#{ui.form.cancel}">Cancel</a>
         </div>
     </form>
 </main>

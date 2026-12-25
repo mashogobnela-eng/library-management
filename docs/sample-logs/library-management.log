@@ -1,0 +1,200 @@
+2026-12-26 02:01:58.611 INFO  [main] c.e.l.LibraryManagementApplication : Starting LibraryManagementApplication v1.0.0 using Java 23 with PID 29452 (C:\Users\student\Downloads\library-management\library-management\target\library-management-1.0.0.jar started by student in C:\Users\student\Downloads\library-management\library-management)
+2026-12-26 02:01:58.615 DEBUG [main] c.e.l.LibraryManagementApplication : Running with Spring Boot v4.2.0, Spring v7.1.0
+2026-12-26 02:01:58.616 INFO  [main] c.e.l.LibraryManagementApplication : The following 1 profile is active: "dev"
+2026-12-26 02:01:59.779 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate : Bootstrapping Spring Data JPA repositories in DEFAULT mode.
+2026-12-26 02:01:59.869 INFO  [main] o.s.d.r.c.RepositoryConfigurationDelegate : Finished Spring Data repository scanning in 63 ms. Found 4 JPA repository interfaces.
+2026-12-26 02:02:00.722 INFO  [main] o.s.boot.tomcat.TomcatWebServer : Tomcat initialized with port 8090 (http)
+2026-12-26 02:02:00.742 INFO  [main] o.a.catalina.core.StandardService : Starting service [Tomcat]
+2026-12-26 02:02:00.743 INFO  [main] o.a.catalina.core.StandardEngine : Starting Servlet engine: [Apache Tomcat/11.0.27]
+2026-12-26 02:02:00.799 INFO  [main] o.s.b.w.c.s.WebApplicationContextInitializer : Root WebApplicationContext: initialization completed in 2113 ms
+2026-12-26 02:02:01.058 INFO  [main] org.hibernate.orm.jpa : HHH008540: Processing PersistenceUnitInfo [name: default]
+2026-12-26 02:02:01.116 INFO  [main] org.hibernate.orm.core : HHH000001: Hibernate ORM core version 7.4.15.Final
+2026-12-26 02:02:01.639 INFO  [main] o.s.o.j.p.SpringPersistenceUnitInfo : No LoadTimeWeaver setup: ignoring JPA class transformer
+2026-12-26 02:02:01.679 INFO  [main] com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Starting...
+2026-12-26 02:02:01.911 INFO  [main] com.zaxxer.hikari.pool.HikariPool : HikariPool-1 - Added connection conn0: url=jdbc:h2:mem:demo user=SA
+2026-12-26 02:02:01.913 INFO  [main] com.zaxxer.hikari.HikariDataSource : HikariPool-1 - Start completed.
+2026-12-26 02:02:01.978 INFO  [main] o.hibernate.orm.connections.pooling : HHH10001005: Database info:
+	Database JDBC URL [jdbc:h2:mem:demo]
+	Database driver: H2 JDBC Driver
+	Database dialect: H2Dialect
+	Database version: 2.5.252
+	Default catalog/schema: DEMO/PUBLIC
+	Autocommit mode: undefined/unknown
+	Isolation level: READ_COMMITTED [default READ_COMMITTED]
+	JDBC fetch size: 100
+	Pool: DataSourceConnectionProvider
+	Minimum pool size: undefined/unknown
+	Maximum pool size: undefined/unknown
+2026-12-26 02:02:03.394 INFO  [main] org.hibernate.orm.core : HHH000489: No JTA platform available (set 'hibernate.transaction.jta.platform' to enable JTA platform integration)
+2026-12-26 02:02:03.493 INFO  [main] o.s.o.j.LocalContainerEntityManagerFactoryBean : Initialized JPA EntityManagerFactory for persistence unit 'default'
+2026-12-26 02:02:03.626 INFO  [main] o.s.d.j.r.q.QueryEnhancerFactories : Hibernate is in classpath; If applicable, HQL parser will be used.
+2026-12-26 02:02:05.395 INFO  [main] o.s.s.c.a.a.c.InitializeUserDetailsBeanManagerConfigurer$InitializeUserDetailsManagerConfigurer : Global AuthenticationManager configured with UserDetailsService bean with name dbUserDetailsService
+2026-12-26 02:02:05.745 INFO  [main] o.s.b.w.a.WelcomePageHandlerMapping : Adding welcome page template: index
+2026-12-26 02:02:06.265 INFO  [main] o.s.b.h.a.H2ConsoleAutoConfiguration : H2 console available at '/h2-console'. Database available at 'jdbc:h2:mem:demo'
+2026-12-26 02:02:06.409 INFO  [main] o.s.boot.tomcat.TomcatWebServer : Tomcat started on port 8090 (http) with context path '/'
+2026-12-26 02:02:06.454 INFO  [main] c.e.l.LibraryManagementApplication : Started LibraryManagementApplication in 8.719 seconds (process running for 9.654)
+2026-12-26 02:02:06.687 INFO  [main] c.example.library.config.DataSeeder : Inserted demo data: 7 categories, 7 authors, 13 books
+2026-12-26 02:02:06.688 WARN  [main] o.s.c.events.SpringDocAppInitializer : SpringDoc /v3/api-docs endpoint is enabled by default. To disable it in production, set the property 'springdoc.api-docs.enabled=false'
+2026-12-26 02:02:06.689 WARN  [main] o.s.c.events.SpringDocAppInitializer : SpringDoc /swagger-ui.html endpoint is enabled by default. To disable it in production, set the property 'springdoc.swagger-ui.enabled=false'
+2026-12-26 02:02:07.383 INFO  [http-nio-8090-exec-1] o.a.c.c.C.[Tomcat].[localhost].[/] : Initializing Spring DispatcherServlet 'dispatcherServlet'
+2026-12-26 02:02:07.384 INFO  [http-nio-8090-exec-1] o.s.web.servlet.DispatcherServlet : Initializing Servlet 'dispatcherServlet'
+2026-12-26 02:02:07.387 INFO  [http-nio-8090-exec-1] o.s.web.servlet.DispatcherServlet : Completed initialization in 3 ms
+2026-12-26 02:02:08.057 INFO  [http-nio-8090-exec-3] c.e.l.controller.AuthController : User registered: user=student
+2026-12-26 02:02:08.153 WARN  [http-nio-8090-exec-4] c.e.l.e.GlobalExceptionHandler : POST /api/auth/register -> 409: error.user.username.exists
+2026-12-26 02:02:08.274 WARN  [http-nio-8090-exec-6] c.e.l.e.GlobalExceptionHandler : POST /api/auth/register -> 400: error.validation, fields=[password, username]
+2026-12-26 02:02:08.362 WARN  [http-nio-8090-exec-9] c.e.l.e.GlobalExceptionHandler : DELETE /api/books/1 -> 401: error.unauthorized
+2026-12-26 02:02:08.669 WARN  [http-nio-8090-exec-7] c.e.l.logging.SecurityEventLogger : Login failed: user=st***, ip=0:0:0:0:0:0:0:1, reason=BadCredentialsException
+2026-12-26 02:02:08.670 WARN  [http-nio-8090-exec-7] c.e.l.e.GlobalExceptionHandler : GET /api/profile -> 401: error.unauthorized
+2026-12-26 02:02:08.856 INFO  [http-nio-8090-exec-1] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:08.871 INFO  [http-nio-8090-exec-1] c.e.library.service.CategoryService : Category created: id=8
+2026-12-26 02:02:09.050 INFO  [http-nio-8090-exec-2] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:09.087 INFO  [http-nio-8090-exec-2] c.e.library.service.AuthorService : Author created: id=8
+2026-12-26 02:02:09.268 INFO  [http-nio-8090-exec-5] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:09.325 INFO  [http-nio-8090-exec-5] c.e.library.service.BookService : Book created: id=14, authorId=8, categoryIds=[8], cover=false
+2026-12-26 02:02:09.516 INFO  [http-nio-8090-exec-9] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:09.525 WARN  [http-nio-8090-exec-9] c.e.l.e.GlobalExceptionHandler : POST /api/books -> 409: error.book.isbn.exists
+2026-12-26 02:02:09.713 INFO  [http-nio-8090-exec-7] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:09.756 INFO  [http-nio-8090-exec-7] c.e.library.service.BookService : Book updated: id=14, authorId=8, categoryIds=[1, 8]
+2026-12-26 02:02:10.001 INFO  [http-nio-8090-exec-1] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:10.060 INFO  [http-nio-8090-exec-1] c.e.l.service.FileStorageService : File stored: name=f8d9ab03-d7d7-4529-ad36-0d1d3a0f5e21.png, original=demo.png, bytes=16
+2026-12-26 02:02:10.065 INFO  [http-nio-8090-exec-1] c.e.library.service.BookService : Book cover uploaded: id=14, file=f8d9ab03-d7d7-4529-ad36-0d1d3a0f5e21.png
+2026-12-26 02:02:10.262 INFO  [http-nio-8090-exec-3] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:10.267 WARN  [http-nio-8090-exec-3] c.e.l.e.GlobalExceptionHandler : POST /api/books/14/cover -> 413: error.file.tooLarge
+2026-12-26 02:02:10.466 INFO  [http-nio-8090-exec-2] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:10.469 WARN  [http-nio-8090-exec-2] c.e.l.e.GlobalExceptionHandler : POST /api/books/14/cover -> 413: error.file.tooLarge
+2026-12-26 02:02:10.648 INFO  [http-nio-8090-exec-4] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:10.658 WARN  [http-nio-8090-exec-4] c.e.l.e.GlobalExceptionHandler : DELETE /api/authors/8 -> 409: error.author.hasBooks
+2026-12-26 02:02:10.836 INFO  [http-nio-8090-exec-6] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:10.841 WARN  [http-nio-8090-exec-6] c.e.l.e.GlobalExceptionHandler : POST /api/books -> 400: error.validation, fields=[title, authorId, price, publicationYear, categoryIds, isbn]
+2026-12-26 02:02:11.023 INFO  [http-nio-8090-exec-9] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:11.027 WARN  [http-nio-8090-exec-9] c.e.l.e.GlobalExceptionHandler : POST /api/books -> 400: error.validation, fields=[authorId, title, isbn, categoryIds, price, publicationYear]
+2026-12-26 02:02:11.117 DEBUG [http-nio-8090-exec-8] c.e.library.service.BookService : Book read: id=12345
+2026-12-26 02:02:11.121 WARN  [http-nio-8090-exec-8] c.e.l.e.GlobalExceptionHandler : GET /api/books/12345 -> 404: error.book.notFound
+2026-12-26 02:02:11.316 INFO  [http-nio-8090-exec-10] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:11.319 WARN  [http-nio-8090-exec-10] c.e.l.e.GlobalExceptionHandler : POST /api/books -> 400: error.body.unreadable
+2026-12-26 02:02:11.501 INFO  [http-nio-8090-exec-1] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:11.509 INFO  [http-nio-8090-exec-1] c.e.library.service.BookService : Book deleted: id=14
+2026-12-26 02:02:11.762 INFO  [http-nio-8090-exec-2] c.e.l.logging.SecurityEventLogger : Login succeeded: user=student, ip=0:0:0:0:0:0:0:1
+2026-12-26 02:02:11.772 ERROR [http-nio-8090-exec-2] c.e.l.e.GlobalExceptionHandler : File storage error on POST /api/books/1/cover
+
+com.example.library.exception.FileStorageException: error.file.store
+	at com.example.library.service.FileStorageService.store(FileStorageService.java:62)
+	at com.example.library.service.BookService.attachCover(BookService.java:253)
+	at com.example.library.service.BookService.uploadCover(BookService.java:182)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.aop.support.AopUtils.invokeJoinpointUsingReflection(AopUtils.java:359)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.invokeJoinpoint(ReflectiveMethodInvocation.java:190)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:158)
+	at org.springframework.transaction.interceptor.TransactionInterceptor$1.proceedWithInvocation(TransactionInterceptor.java:133)
+	at org.springframework.transaction.interceptor.TransactionAspectSupport.invokeWithinTransaction(TransactionAspectSupport.java:371)
+	at org.springframework.transaction.interceptor.TransactionInterceptor.invoke(TransactionInterceptor.java:130)
+	at org.springframework.aop.framework.ReflectiveMethodInvocation.proceed(ReflectiveMethodInvocation.java:179)
+	at org.springframework.aop.framework.CglibAopProxy$DynamicAdvisedInterceptor.intercept(CglibAopProxy.java:738)
+	at com.example.library.service.BookService$$SpringCGLIB$$0.uploadCover(<generated>)
+	at com.example.library.controller.BookController.uploadCover(BookController.java:125)
+	at java.base/jdk.internal.reflect.DirectMethodHandleAccessor.invoke(DirectMethodHandleAccessor.java:103)
+	at java.base/java.lang.reflect.Method.invoke(Method.java:580)
+	at org.springframework.web.method.support.InvocableHandlerMethod.doInvoke(InvocableHandlerMethod.java:252)
+	at org.springframework.web.method.support.InvocableHandlerMethod.invokeForRequest(InvocableHandlerMethod.java:184)
+	at org.springframework.web.servlet.mvc.method.annotation.ServletInvocableHandlerMethod.invokeAndHandle(ServletInvocableHandlerMethod.java:117)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.invokeHandlerMethod(RequestMappingHandlerAdapter.java:938)
+	at org.springframework.web.servlet.mvc.method.annotation.RequestMappingHandlerAdapter.handleInternal(RequestMappingHandlerAdapter.java:857)
+	at org.springframework.web.servlet.mvc.method.AbstractHandlerMethodAdapter.handle(AbstractHandlerMethodAdapter.java:86)
+	at org.springframework.web.servlet.DispatcherServlet.doDispatch(DispatcherServlet.java:963)
+	at org.springframework.web.servlet.DispatcherServlet.doService(DispatcherServlet.java:866)
+	at org.springframework.web.servlet.FrameworkServlet.processRequest(FrameworkServlet.java:1001)
+	at org.springframework.web.servlet.FrameworkServlet.doPost(FrameworkServlet.java:913)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:649)
+	at org.springframework.web.servlet.FrameworkServlet.service(FrameworkServlet.java:872)
+	at jakarta.servlet.http.HttpServlet.service(HttpServlet.java:710)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:132)
+	at org.apache.tomcat.websocket.server.WsFilter.doFilter(WsFilter.java:59)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.servlet.resource.ResourceUrlEncodingFilter.doFilter(ResourceUrlEncodingFilter.java:66)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:131)
+	at org.springframework.security.web.FilterChainProxy.lambda$doFilterInternal$2(FilterChainProxy.java:235)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:378)
+	at org.springframework.security.web.access.intercept.AuthorizationFilter.doFilter(AuthorizationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:126)
+	at org.springframework.security.web.access.ExceptionTranslationFilter.doFilter(ExceptionTranslationFilter.java:120)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:132)
+	at org.springframework.security.web.session.SessionManagementFilter.doFilter(SessionManagementFilter.java:86)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.authentication.AnonymousAuthenticationFilter.doFilter(AnonymousAuthenticationFilter.java:101)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.servletapi.SecurityContextHolderAwareRequestFilter.doFilter(SecurityContextHolderAwareRequestFilter.java:181)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.savedrequest.RequestCacheAwareFilter.doFilter(RequestCacheAwareFilter.java:63)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.authentication.www.BasicAuthenticationFilter.doFilterInternal(BasicAuthenticationFilter.java:247)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:110)
+	at org.springframework.security.web.authentication.logout.LogoutFilter.doFilter(LogoutFilter.java:96)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.header.HeaderWriterFilter.doHeadersAfter(HeaderWriterFilter.java:91)
+	at org.springframework.security.web.header.HeaderWriterFilter.doFilterInternal(HeaderWriterFilter.java:76)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:82)
+	at org.springframework.security.web.context.SecurityContextHolderFilter.doFilter(SecurityContextHolderFilter.java:69)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.context.request.async.WebAsyncManagerIntegrationFilter.doFilterInternal(WebAsyncManagerIntegrationFilter.java:62)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.session.DisableEncodeUrlFilter.doFilterInternal(DisableEncodeUrlFilter.java:42)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.springframework.security.web.FilterChainProxy$VirtualFilterChain.doFilter(FilterChainProxy.java:387)
+	at org.springframework.security.web.FilterChainProxy.doFilterInternal(FilterChainProxy.java:237)
+	at org.springframework.security.web.FilterChainProxy.doFilter(FilterChainProxy.java:195)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:136)
+	at org.springframework.web.filter.ServletRequestPathFilter.doFilter(ServletRequestPathFilter.java:52)
+	at org.springframework.web.filter.CompositeFilter$VirtualFilterChain.doFilter(CompositeFilter.java:136)
+	at org.springframework.web.filter.CompositeFilter.doFilter(CompositeFilter.java:74)
+	at org.springframework.security.config.annotation.web.configuration.WebSecurityConfiguration$CompositeFilterChainProxy.doFilter(WebSecurityConfiguration.java:317)
+	at org.springframework.web.filter.DelegatingFilterProxy.invokeDelegate(DelegatingFilterProxy.java:355)
+	at org.springframework.web.filter.DelegatingFilterProxy.doFilter(DelegatingFilterProxy.java:272)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.RequestContextFilter.doFilterInternal(RequestContextFilter.java:100)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.FormContentFilter.doFilterInternal(FormContentFilter.java:93)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.springframework.web.filter.CharacterEncodingFilter.doFilterInternal(CharacterEncodingFilter.java:199)
+	at org.springframework.web.filter.OncePerRequestFilter.doFilter(OncePerRequestFilter.java:116)
+	at org.apache.catalina.core.ApplicationFilterChain.doFilter(ApplicationFilterChain.java:111)
+	at org.apache.catalina.core.StandardWrapperValve.invoke(StandardWrapperValve.java:164)
+	at org.apache.catalina.core.StandardContextValve.invoke(StandardContextValve.java:77)
+	at org.apache.catalina.authenticator.AuthenticatorBase.invoke(AuthenticatorBase.java:540)
+	at org.apache.catalina.core.StandardHostValve.invoke(StandardHostValve.java:115)
+	at org.apache.catalina.valves.ErrorReportValve.invoke(ErrorReportValve.java:86)
+	at org.apache.catalina.core.StandardEngineValve.invoke(StandardEngineValve.java:71)
+	at org.apache.catalina.connector.CoyoteAdapter.service(CoyoteAdapter.java:347)
+	at org.apache.coyote.http11.Http11Processor.service(Http11Processor.java:411)
+	at org.apache.coyote.AbstractProcessorLight.process(AbstractProcessorLight.java:71)
+	at org.apache.coyote.AbstractProtocol$ConnectionHandler.process(AbstractProtocol.java:1308)
+	at org.apache.tomcat.util.net.NioEndpoint$SocketProcessor.doRun(NioEndpoint.java:2202)
+	at org.apache.tomcat.util.net.SocketProcessorBase.run(SocketProcessorBase.java:74)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor.runWorker(ThreadPoolExecutor.java:947)
+	at org.apache.tomcat.util.threads.ThreadPoolExecutor$Worker.run(ThreadPoolExecutor.java:481)
+	at org.apache.tomcat.util.threads.TaskThread$WrappingRunnable.run(TaskThread.java:74)
+	at java.base/java.lang.Thread.run(Thread.java:1575)
+Caused by: java.nio.file.NoSuchFileException: C:\Users\student\Downloads\library-management\library-management\target\demo-uploads\86800a39-1c9f-493c-a8e9-eddf728d8954.png
+	at java.base/sun.nio.fs.WindowsException.translateToIOException(WindowsException.java:85)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:103)
+	at java.base/sun.nio.fs.WindowsException.rethrowAsIOException(WindowsException.java:108)
+	at java.base/sun.nio.fs.WindowsFileSystemProvider.newByteChannel(WindowsFileSystemProvider.java:234)
+	at java.base/java.nio.file.spi.FileSystemProvider.newOutputStream(FileSystemProvider.java:482)
+	at java.base/java.nio.file.Files.newOutputStream(Files.java:228)
+	at java.base/java.nio.file.Files.copy(Files.java:3164)
+	at com.example.library.service.FileStorageService.store(FileStorageService.java:60)
+	... 105 common frames omitted
+
+2026-12-26 02:02:12.268 DEBUG [http-nio-8090-exec-5] c.e.library.service.BookService : Books listed: page=0, size=5, total=13
+2026-12-26 02:02:12.465 DEBUG [http-nio-8090-exec-9] c.e.library.service.BookService : Books listed: page=0, size=5, total=13
+2026-12-26 02:02:13.139 INFO  [http-nio-8090-exec-10] o.s.api.AbstractOpenApiResource : Init duration for springdoc-openapi is: 470 ms

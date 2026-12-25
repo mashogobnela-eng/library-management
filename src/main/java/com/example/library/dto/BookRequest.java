@@ -24,38 +24,38 @@ import java.util.stream.Collectors;
  */
 public class BookRequest {
 
-    @NotBlank(message = "Title is required")
-    @Size(max = 200, message = "Title must be at most 200 characters")
+    @NotBlank(message = "{validation.book.title.required}")
+    @Size(max = 200, message = "{validation.book.title.size}")
     private String title;
 
-    @NotBlank(message = "ISBN is required")
-    // "^$|" lets an empty value through here so a blank ISBN only reports "ISBN is required"
+    @NotBlank(message = "{validation.book.isbn.required}")
+    // "^$|" lets an empty value through here so a blank ISBN only reports that it is required
     @Pattern(regexp = "^$|^(97[89])?\\d{9}[\\dX]$",
-            message = "ISBN must be 10 or 13 characters without dashes, e.g. 9780451524935")
+            message = "{validation.book.isbn.invalid}")
     private String isbn;
 
-    @NotNull(message = "Publication year is required")
-    @Min(value = 1450, message = "Publication year must be 1450 or later")
-    @Max(value = 2100, message = "Publication year must be 2100 or earlier")
+    @NotNull(message = "{validation.book.publicationYear.required}")
+    @Min(value = 1450, message = "{validation.book.publicationYear.min}")
+    @Max(value = 2100, message = "{validation.book.publicationYear.max}")
     private Integer publicationYear;
 
-    @NotNull(message = "Price is required")
-    @DecimalMin(value = "0.00", message = "Price cannot be negative")
-    @Digits(integer = 8, fraction = 2, message = "Price can have at most 2 decimal places")
+    @NotNull(message = "{validation.book.price.required}")
+    @DecimalMin(value = "0.00", message = "{validation.book.price.min}")
+    @Digits(integer = 8, fraction = 2, message = "{validation.book.price.digits}")
     private BigDecimal price;
 
-    @Positive(message = "Page count must be a positive number")
-    @Max(value = 20000, message = "Page count must be at most 20000")
+    @Positive(message = "{validation.book.pageCount.positive}")
+    @Max(value = 20000, message = "{validation.book.pageCount.max}")
     private Integer pageCount;
 
-    @Size(max = 2000, message = "Description must be at most 2000 characters")
+    @Size(max = 2000, message = "{validation.book.description.size}")
     private String description;
 
-    @NotNull(message = "Author is required")
-    @Positive(message = "Author id must be a positive number")
+    @NotNull(message = "{validation.book.author.required}")
+    @Positive(message = "{validation.book.author.positive}")
     private Long authorId;
 
-    @NotEmpty(message = "Select at least one category")
+    @NotEmpty(message = "{validation.book.categories.required}")
     private Set<Long> categoryIds = new HashSet<>();
 
     public BookRequest() {

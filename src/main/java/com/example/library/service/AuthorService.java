@@ -8,6 +8,8 @@ import com.example.library.exception.BadRequestException;
 import com.example.library.exception.ConflictException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.repository.AuthorRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -23,6 +25,8 @@ import java.util.TreeSet;
 
 @Service
 public class AuthorService {
+
+    private static final Logger log = LoggerFactory.getLogger(AuthorService.class);
 
     /** Fields a client may sort the author list by. */
     private static final Set<String> SORTABLE_FIELDS =
@@ -46,6 +50,7 @@ public class AuthorService {
                 ? authorRepository.findByFirstNameContainingIgnoreCaseOrLastNameContainingIgnoreCase(
                         name.trim(), name.trim(), pageable)
                 : authorRepository.findAll(pageable);
+        log.debug("Authors listed: page={}, size={}, total={}", page, size, authors.getTotalElements());
         return PageResponse.from(authors.map(AuthorResponse::from));
     }
 
@@ -59,6 +64,7 @@ public class AuthorService {
 
     @Transactional(readOnly = true)
     public AuthorResponse findById(Long id) {
+        log.debug("Author read: id={}", id);
         return AuthorResponse.from(getAuthorOrThrow(id));
     }
 
@@ -77,11 +83,13 @@ public class AuthorService {
     public AuthorResponse create(AuthorRequest request) {
         String email = normalizeEmail(request.getEmail());
         if (authorRepository.existsByEmailIgnoreCase(email)) {
-            throw new ConflictException("An author with email " + email + " already exists");
+            throw new ConflictException("error.author.email.exists", email);
         }
         Author author = new Author();
         applyRequest(author, request);
-        return AuthorResponse.from(authorRepository.save(author));
+        Author saved = authorRepository.save(author);
+        log.info("Author created: id={}", saved.getId());
+        return AuthorResponse.from(saved);
     }
 
     @Transactional
@@ -89,10 +97,12 @@ public class AuthorService {
         Author author = getAuthorOrThrow(id);
         String email = normalizeEmail(request.getEmail());
         if (authorRepository.existsByEmailIgnoreCaseAndIdNot(email, id)) {
-            throw new ConflictException("Another author with email " + email + " already exists");
+            throw new ConflictException("error.author.email.exists", email);
         }
         applyRequest(author, request);
-        return AuthorResponse.from(authorRepository.save(author));
+        Author saved = authorRepository.save(author);
+        log.info("Author updated: id={}", id);
+        return AuthorResponse.from(saved);
     }
 
     /** An author can only be deleted once none of their books are left in the library. */
@@ -101,10 +111,10 @@ public class AuthorService {
         Author author = getAuthorOrThrow(id);
         int bookCount = author.getBooks().size();
         if (bookCount > 0) {
-            throw new ConflictException("Author " + author.getFullName() + " still has " + bookCount
-                    + " book(s). Delete those books before deleting the author.");
+            throw new ConflictException("error.author.hasBooks", author.getFullName(), bookCount);
         }
         authorRepository.delete(author);
+        log.info("Author deleted: id={}", id);
     }
 
     // ------------------------------------------------------------------
@@ -113,7 +123,7 @@ public class AuthorService {
 
     private Author getAuthorOrThrow(Long id) {
         return authorRepository.findById(id)
-                .orElseThrow(() -> new ResourceNotFoundException("Author", id));
+                .orElseThrow(() -> new ResourceNotFoundException("error.author.notFound", id));
     }
 
     private void applyRequest(Author author, AuthorRequest request) {
@@ -131,10 +141,10 @@ public class AuthorService {
 
     private Pageable buildPageable(int page, int size, String sortBy, String direction) {
         if (!SORTABLE_FIELDS.contains(sortBy)) {
-            throw new BadRequestException("Cannot sort authors by '" + sortBy + "'. Allowed: " + new TreeSet<>(SORTABLE_FIELDS));
+            throw new BadRequestException("error.sort.field", sortBy, new TreeSet<>(SORTABLE_FIELDS));
         }
         Sort.Direction sortDirection = Sort.Direction.fromOptionalString(direction)
-                .orElseThrow(() -> new BadRequestException("Sort direction must be 'asc' or 'desc'"));
+                .orElseThrow(() -> new BadRequestException("error.sort.direction"));
         Sort sort = Sort.by(sortDirection, sortBy).and(Sort.by(Sort.Direction.ASC, "id"));
         return PageRequest.of(page, size, sort);
     }

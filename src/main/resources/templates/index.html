@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="ka" th:lang="${#locale.language}" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title th:text="#{ui.home.title}">Library Management</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<header class="topbar">
+    <a class="brand" th:href="@{/}" th:text="#{ui.app}">Library</a>
+    <nav>
+        <a th:href="@{/books}" th:text="#{ui.nav.books}">Books</a>
+        <a href="/swagger-ui.html">REST API</a>
+        <a href="/h2-console" th:text="#{ui.nav.h2}">H2 console</a>
+        <a href="?lang=ka" lang="ka" th:classappend="${#locale.language == 'ka'} ? 'active'">ქართული</a>
+        <a href="?lang=en" lang="en" th:classappend="${#locale.language == 'en'} ? 'active'">English</a>
+    </nav>
+</header>
+<main class="container narrow">
+    <h1 th:text="#{ui.home.title}">Library Management</h1>
+    <p class="muted" th:text="#{ui.home.intro}">Spring Boot backend with authors, books and categories.</p>
+
+    <div class="cards">
+        <a class="card link-card" href="/books">
+            <h2 th:text="#{ui.home.books}">Books (web pages)</h2>
+            <p th:text="#{ui.home.books.text}">Paginated, sortable list and an add/edit form with cover image upload.</p>
+        </a>
+        <a class="card link-card" href="/swagger-ui.html">
+            <h2>REST API (Swagger UI)</h2>
+            <p th:text="#{ui.home.swagger.text}">Try every endpoint: CRUD, search, pagination and multipart upload.</p>
+        </a>
+        <a class="card link-card" href="/api/books?page=0&amp;size=5&amp;sortBy=price&amp;direction=desc">
+            <h2 th:text="#{ui.home.json}">Sample JSON</h2>
+            <p>GET /api/books?page=0&amp;size=5&amp;sortBy=price&amp;direction=desc</p>
+        </a>
+        <a class="card link-card" href="/h2-console">
+            <h2 th:text="#{ui.nav.h2}">H2 console</h2>
+            <p th:text="#{ui.home.h2.text}">JDBC URL <code>jdbc:h2:file:./data/librarydb</code>, user <code>sa</code>, empty password.</p>
+        </a>
+    </div>
+</main>
+</body>
+</html>

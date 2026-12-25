@@ -9,27 +9,27 @@ import jakarta.validation.constraints.Size;
 /** Incoming data for creating or updating an author. */
 public class AuthorRequest {
 
-    @NotBlank(message = "First name is required")
-    @Size(max = 50, message = "First name must be at most 50 characters")
+    @NotBlank(message = "{validation.author.firstName.required}")
+    @Size(max = 50, message = "{validation.author.firstName.size}")
     private String firstName;
 
-    @NotBlank(message = "Last name is required")
-    @Size(max = 50, message = "Last name must be at most 50 characters")
+    @NotBlank(message = "{validation.author.lastName.required}")
+    @Size(max = 50, message = "{validation.author.lastName.size}")
     private String lastName;
 
-    @NotBlank(message = "Email is required")
-    @Email(message = "Email must be a valid email address")
-    @Size(max = 100, message = "Email must be at most 100 characters")
+    @NotBlank(message = "{validation.author.email.required}")
+    @Email(message = "{validation.author.email.invalid}")
+    @Size(max = 100, message = "{validation.author.email.size}")
     private String email;
 
-    @Min(value = 1000, message = "Birth year must be 1000 or later")
-    @Max(value = 2025, message = "Birth year must be 2025 or earlier")
+    @Min(value = 1000, message = "{validation.author.birthYear.min}")
+    @Max(value = 2025, message = "{validation.author.birthYear.max}")
     private Integer birthYear;
 
-    @Size(max = 60, message = "Nationality must be at most 60 characters")
+    @Size(max = 60, message = "{validation.author.nationality.size}")
     private String nationality;
 
-    @Size(max = 1000, message = "Biography must be at most 1000 characters")
+    @Size(max = 1000, message = "{validation.author.biography.size}")
     private String biography;
 
     public AuthorRequest() {
