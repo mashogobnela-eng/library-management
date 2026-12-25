@@ -35,3 +35,6 @@ build/
 ### Application runtime data ###
 /data/
 /uploads/
+
+### Log files ###
+/logs/

@@ -6,7 +6,10 @@ A backend application for a small library. It manages **authors**, **books** and
 - server-side **pagination and sorting**, plus search filters,
 - **JSR-303 validation** with clear error messages,
 - **file upload** of book cover images (stored on disk, file name saved in the database),
-- a few server-rendered Thymeleaf pages (book list + add/edit form with `enctype="multipart/form-data"`).
+- a few server-rendered Thymeleaf pages (book list + add/edit form with `enctype="multipart/form-data"`),
+- **HTTP Basic security**, see [Security](#security),
+- **logging** to the console and to rolling files, see [Logging](#logging),
+- **Georgian and English** messages, see [Localization](#localization-i18n).
 
 **Tech stack:** Java 17 · Spring Boot 4.2 (Spring MVC, Spring Data JPA / Hibernate, Bean Validation, Thymeleaf) · H2 database · Maven · springdoc-openapi (Swagger UI) · JUnit 5 + MockMvc.
 
@@ -175,7 +178,8 @@ curl "http://localhost:8080/api/books?page=1&size=5&sortBy=price&direction=desc"
 
 ### Error format
 
-Every error returns the same JSON shape (`exception/GlobalExceptionHandler`):
+Every error returns the same JSON shape (`exception/GlobalExceptionHandler`). This is the English version
+(`Accept-Language: en`); without that header the texts are in Georgian:
 
 ```json
 {
@@ -200,19 +204,26 @@ Status codes: 400 validation / bad parameters / invalid file, 404 not found, 409
 ```
 src/main/java/com/example/library
 ├── LibraryManagementApplication.java
-├── config/       WebConfig (serves /uploads/**), DataSeeder (demo data), OpenApiConfig
+├── config/       WebConfig (serves /uploads/**), DataSeeder (demo data), OpenApiConfig, SecurityConfig,
+│                 LocaleConfig + RequestLocaleResolver (language selection)
 ├── controller/   AuthorController, BookController, CategoryController (REST), BookWebController (Thymeleaf)
 ├── service/      AuthorService, BookService, CategoryService, FileStorageService
 ├── repository/   AuthorRepository, BookRepository, CategoryRepository
 ├── entity/       Author, Book, Category
 ├── dto/          *Request (validated input), *Response (output), PageResponse, CategoryStatsResponse
-└── exception/    custom exceptions, ApiError, GlobalExceptionHandler
+├── logging/      SecurityEventLogger (login events), LogSafe (cleans and masks user input)
+└── exception/    LocalizedException and its subclasses, ApiError, GlobalExceptionHandler
 src/main/resources
 ├── application.properties
-├── templates/books/   list.html, form.html
-└── static/            index.html, css/style.css
+├── logback-spring.xml        console and file appenders, levels per profile
+├── messages.properties       Georgian (primary language and fallback)
+├── messages_en.properties    English
+├── templates/                index.html, books/list.html, books/form.html
+└── static/                   css/style.css
 src/test/java/com/example/library
-└── LibraryApiIntegrationTest.java   CRUD, validation, pagination, custom queries, file upload, web form
+├── LibraryApiIntegrationTest.java   CRUD, validation, pagination, custom queries, file upload, web form
+├── LocalizationTest.java            language selection, translated errors, validation and pages
+└── LoggingTest.java                 CRUD, security and exception entries; no passwords in the log
 ```
 
 ## Security
@@ -221,3 +232,72 @@ GET requests on books, authors and categories, registration and Swagger UI are p
 
 1. In Swagger UI call `POST /api/auth/register`, e.g. `{"username":"student","password":"password123"}`.
 2. Click **Authorize** and enter the same credentials.
+
+## Logging
+
+Spring Boot's built-in logging (SLF4J + Logback), configured in `src/main/resources/logback-spring.xml`.
+
+| Appender | Target | Content | Rolling policy |
+|---|---|---|---|
+| `CONSOLE` | terminal | everything, coloured | – |
+| `FILE` | `logs/library-management.log` | everything | daily and at 10MB, gzipped into `logs/archive/`, 30 days, 500MB in total |
+| `ERROR_FILE` | `logs/library-management-error.log` | `ERROR` only, with stack traces | daily and at 10MB, 90 days, 200MB in total |
+
+| Profile | Our code | Libraries | Files |
+|---|---|---|---|
+| `dev` (default) | `DEBUG` (also reads) | `INFO` | yes |
+| `prod` | `INFO` | `WARN` | yes |
+| `test` | `DEBUG` | `INFO` | no, console only |
+
+```bash
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=prod"
+```
+
+The folder is set by `logging.file.path` in `application.properties`.
+
+| Flow | Example entry |
+|---|---|
+| CRUD | `INFO  BookService : Book created: id=14, authorId=8, categoryIds=[8], cover=false` |
+| Security | `INFO  SecurityEventLogger : Login succeeded: user=student, ip=127.0.0.1` |
+| Security | `WARN  SecurityEventLogger : Login failed: user=st***, ip=127.0.0.1, reason=BadCredentialsException` |
+| Exceptions | `WARN  GlobalExceptionHandler : POST /api/books -> 409: error.book.isbn.exists` |
+| Exceptions | `ERROR GlobalExceptionHandler : File storage error on POST /api/books/1/cover` + stack trace |
+
+Kept out of the log on purpose:
+- passwords, password hashes and `Authorization` headers;
+- rejected values: a validation error logs only the field names, an exception logs only its message key;
+- the full username of a failed login, because people sometimes type their password into that field.
+
+Line breaks in user input are replaced (`LogSafe.clean`), so a request cannot forge log entries.
+`logs/` is not committed; `docs/sample-logs/` has the files from a real demo run.
+
+## Localization (i18n)
+
+| Language | File |
+|---|---|
+| Georgian (`ka`), primary | `messages.properties` |
+| English (`en`) | `messages_en.properties` |
+
+The language of a response is chosen in this order (`config/RequestLocaleResolver`):
+1. `?lang=en` in the URL,
+2. on the web pages, the language picked there earlier (a cookie; the REST API ignores it and stays stateless),
+3. the `Accept-Language` header,
+4. Georgian.
+
+An unsupported language gives Georgian, and so does a key that is missing from the English file.
+Swagger UI has an `Accept-Language` selector on every endpoint.
+
+```bash
+curl http://localhost:8080/api/books/999                            # "წიგნი ვერ მოიძებნა, id: 999"
+curl -H "Accept-Language: en" http://localhost:8080/api/books/999   # "Book not found with id 999"
+curl "http://localhost:8080/api/books/999?lang=en"                  # the same, in English
+```
+
+Localized: validation messages, all error responses (`error` and `message`, including 401, 404, 405, 413 and 415),
+success messages (registration, add/edit/delete on the web pages) and the web pages themselves.
+Data from the database, such as book titles, is not translated.
+
+**Adding a language:** create e.g. `messages_de.properties` and add the locale to `RequestLocaleResolver.SUPPORTED`.
+
+If Georgian looks garbled in IntelliJ IDEA, set *Settings → Editor → File Encodings → Default encoding for
+properties files* to **UTF-8**.

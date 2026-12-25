@@ -4,6 +4,7 @@ import com.example.library.dto.BookRequest;
 import com.example.library.dto.BookResponse;
 import com.example.library.exception.BadRequestException;
 import com.example.library.exception.ConflictException;
+import com.example.library.exception.LocalizedException;
 import com.example.library.exception.ResourceNotFoundException;
 import com.example.library.service.AuthorService;
 import com.example.library.service.BookService;
@@ -11,6 +12,9 @@ import com.example.library.service.CategoryService;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.context.MessageSource;
 import org.springframework.stereotype.Controller;
 import org.springframework.ui.Model;
 import org.springframework.validation.BindingResult;
@@ -24,6 +28,8 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.multipart.MultipartFile;
 import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 
+import java.util.Locale;
+
 /**
  * Server-rendered (Thymeleaf) pages: a paginated/sortable book list and an HTML form
  * with enctype="multipart/form-data" that binds to {@link BookRequest} via @ModelAttribute.
@@ -32,14 +38,19 @@ import org.springframework.web.servlet.mvc.support.RedirectAttributes;
 @RequestMapping("/books")
 public class BookWebController {
 
+    private static final Logger log = LoggerFactory.getLogger(BookWebController.class);
+
     private final BookService bookService;
     private final AuthorService authorService;
     private final CategoryService categoryService;
+    private final MessageSource messageSource;
 
-    public BookWebController(BookService bookService, AuthorService authorService, CategoryService categoryService) {
+    public BookWebController(BookService bookService, AuthorService authorService, CategoryService categoryService,
+                             MessageSource messageSource) {
         this.bookService = bookService;
         this.authorService = authorService;
         this.categoryService = categoryService;
+        this.messageSource = messageSource;
     }
 
     @GetMapping
@@ -73,17 +84,18 @@ public class BookWebController {
                              BindingResult bindingResult,
                              @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
                              Model model,
-                             RedirectAttributes redirectAttributes) {
+                             RedirectAttributes redirectAttributes,
+                             Locale locale) {
         if (bindingResult.hasErrors()) {
             prepareForm(model, null);
             return "books/form";
         }
         try {
             BookResponse created = bookService.create(book, coverFile);
-            redirectAttributes.addFlashAttribute("successMessage", "Book \"" + created.title() + "\" was added.");
+            redirectAttributes.addFlashAttribute("successMessage", text("success.book.created", locale, created.title()));
             return "redirect:/books";
         } catch (ConflictException | BadRequestException | ResourceNotFoundException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", describe(ex, locale));
             prepareForm(model, null);
             return "books/form";
         }
@@ -102,34 +114,46 @@ public class BookWebController {
                              BindingResult bindingResult,
                              @RequestParam(value = "coverFile", required = false) MultipartFile coverFile,
                              Model model,
-                             RedirectAttributes redirectAttributes) {
+                             RedirectAttributes redirectAttributes,
+                             Locale locale) {
         if (bindingResult.hasErrors()) {
             prepareForm(model, id);
             return "books/form";
         }
         try {
             BookResponse updated = bookService.update(id, book, coverFile);
-            redirectAttributes.addFlashAttribute("successMessage", "Book \"" + updated.title() + "\" was updated.");
+            redirectAttributes.addFlashAttribute("successMessage", text("success.book.updated", locale, updated.title()));
             return "redirect:/books";
         } catch (ConflictException | BadRequestException ex) {
-            model.addAttribute("errorMessage", ex.getMessage());
+            model.addAttribute("errorMessage", describe(ex, locale));
             prepareForm(model, id);
             return "books/form";
         }
     }
 
     @PostMapping("/{id}/delete")
-    public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes) {
+    public String deleteBook(@PathVariable Long id, RedirectAttributes redirectAttributes, Locale locale) {
         bookService.delete(id);
-        redirectAttributes.addFlashAttribute("successMessage", "Book was deleted.");
+        redirectAttributes.addFlashAttribute("successMessage", text("success.book.deleted", locale));
         return "redirect:/books";
     }
 
     /** A missing book on a web page sends the user back to the list with a message (instead of JSON). */
     @ExceptionHandler(ResourceNotFoundException.class)
-    public String handleNotFound(ResourceNotFoundException ex, RedirectAttributes redirectAttributes) {
-        redirectAttributes.addFlashAttribute("errorMessage", ex.getMessage());
+    public String handleNotFound(ResourceNotFoundException ex, RedirectAttributes redirectAttributes,
+                                 Locale locale) {
+        redirectAttributes.addFlashAttribute("errorMessage", describe(ex, locale));
         return "redirect:/books";
+    }
+
+    private String text(String key, Locale locale, Object... arguments) {
+        return messageSource.getMessage(key, arguments, locale);
+    }
+
+    /** These exceptions are shown on the page and never reach GlobalExceptionHandler, so they are logged here. */
+    private String describe(LocalizedException ex, Locale locale) {
+        log.warn("Book page request rejected: {}", ex.getMessageKey());
+        return messageSource.getMessage(ex, locale);
     }
 
     private void prepareForm(Model model, Long bookId) {

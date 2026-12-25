@@ -3,6 +3,7 @@ package com.example.library.service;
 import com.example.library.exception.FileStorageException;
 import com.example.library.exception.InvalidFileException;
 import com.example.library.exception.ResourceNotFoundException;
+import com.example.library.logging.LogSafe;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -38,7 +39,7 @@ public class FileStorageService {
         try {
             Files.createDirectories(this.uploadDir);
         } catch (IOException ex) {
-            throw new FileStorageException("Could not create upload directory " + this.uploadDir, ex);
+            throw new FileStorageException("error.file.directory", ex);
         }
     }
 
@@ -50,7 +51,7 @@ public class FileStorageService {
      */
     public String store(MultipartFile file) {
         if (file == null || file.isEmpty()) {
-            throw new InvalidFileException("Please choose a non-empty image file");
+            throw new InvalidFileException("error.file.empty");
         }
         String extension = detectImageExtension(file);
         String storedName = UUID.randomUUID() + "." + extension;
@@ -58,21 +59,22 @@ public class FileStorageService {
         try (InputStream in = file.getInputStream()) {
             Files.copy(in, target, StandardCopyOption.REPLACE_EXISTING);
         } catch (IOException ex) {
-            throw new FileStorageException("Failed to store file " + file.getOriginalFilename(), ex);
+            throw new FileStorageException("error.file.store", ex);
         }
-        log.info("Stored uploaded file '{}' as {}", file.getOriginalFilename(), target);
+        log.info("File stored: name={}, original={}, bytes={}", storedName, LogSafe.clean(file.getOriginalFilename()),
+                file.getSize());
         return storedName;
     }
 
     public Resource load(String fileName) {
         Path file = resolveSafely(fileName);
         if (!Files.isReadable(file)) {
-            throw new ResourceNotFoundException("File not found: " + fileName);
+            throw new ResourceNotFoundException("error.file.notFound");
         }
         try {
             return new UrlResource(file.toUri());
         } catch (MalformedURLException ex) {
-            throw new FileStorageException("Could not read file " + fileName, ex);
+            throw new FileStorageException("error.file.read", ex);
         }
     }
 
@@ -130,7 +132,7 @@ public class FileStorageService {
     private Path resolveSafely(String fileName) {
         Path resolved = uploadDir.resolve(fileName).normalize();
         if (!uploadDir.equals(resolved.getParent())) {
-            throw new InvalidFileException("Invalid file name: " + fileName);
+            throw new InvalidFileException("error.file.name");
         }
         return resolved;
     }
@@ -142,7 +144,7 @@ public class FileStorageService {
         try (InputStream in = file.getInputStream()) {
             read = in.readNBytes(header, 0, header.length);
         } catch (IOException ex) {
-            throw new FileStorageException("Could not read uploaded file", ex);
+            throw new FileStorageException("error.file.read", ex);
         }
         if (read >= 3 && (header[0] & 0xFF) == 0xFF && (header[1] & 0xFF) == 0xD8 && (header[2] & 0xFF) == 0xFF) {
             return "jpg";
@@ -157,6 +159,6 @@ public class FileStorageService {
                 && header[8] == 'W' && header[9] == 'E' && header[10] == 'B' && header[11] == 'P') {
             return "webp";
         }
-        throw new InvalidFileException("Only JPEG, PNG, GIF or WEBP images are allowed");
+        throw new InvalidFileException("error.file.type");
     }
 }

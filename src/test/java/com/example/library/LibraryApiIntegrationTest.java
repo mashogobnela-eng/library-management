@@ -93,7 +93,7 @@ class LibraryApiIntegrationTest {
 
     @Test
     void returns404ForUnknownBook() throws Exception {
-        mockMvc.perform(get("/api/books/{id}", 999_999))
+        mockMvc.perform(get("/api/books/{id}", 999_999).header("Accept-Language", "en"))
                 .andExpect(status().isNotFound())
                 .andExpect(jsonPath("$.message").value("Book not found with id 999999"));
     }
@@ -154,7 +154,7 @@ class LibraryApiIntegrationTest {
 
     @Test
     void invalidBookReturnsFieldErrors() throws Exception {
-        mockMvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/api/books").header("Accept-Language", "en").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"","isbn":"123","publicationYear":3000,"price":-1}
                                 """))
@@ -168,7 +168,7 @@ class LibraryApiIntegrationTest {
                 .andExpect(jsonPath("$.fieldErrors.categoryIds").exists());
 
         // A blank ISBN reports only the "required" message, not the format message too
-        mockMvc.perform(post("/api/books").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/api/books").header("Accept-Language", "en").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"title":"Blank ISBN","isbn":""}
                                 """))
@@ -178,7 +178,7 @@ class LibraryApiIntegrationTest {
 
     @Test
     void invalidAuthorEmailIsRejected() throws Exception {
-        mockMvc.perform(post("/api/authors").contentType(MediaType.APPLICATION_JSON)
+        mockMvc.perform(post("/api/authors").header("Accept-Language", "en").contentType(MediaType.APPLICATION_JSON)
                         .content("""
                                 {"firstName":"No","lastName":"Email","email":"not-an-email"}
                                 """))
@@ -342,7 +342,7 @@ class LibraryApiIntegrationTest {
 
         MockMultipartFile textFile = new MockMultipartFile("file", "cover.png", "image/png",
                 "just some text".getBytes());
-        mockMvc.perform(multipart("/api/books/{id}/cover", bookId).file(textFile))
+        mockMvc.perform(multipart("/api/books/{id}/cover", bookId).file(textFile).header("Accept-Language", "en"))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.message").value("Only JPEG, PNG, GIF or WEBP images are allowed"));
 
